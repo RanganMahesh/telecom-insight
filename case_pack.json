@@ -1,0 +1,256 @@
+{
+  "as_of": "2026-10-15",
+  "accounts": {
+    "CUST-1001": {
+      "profile": {
+        "plan": "Postpaid Rs 599",
+        "tenure_years": 4
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1001",
+          "record_id": "TKT-5521",
+          "record_type": "ticket",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "network",
+          "period": "last_30_days",
+          "issue_group": "dropped_calls",
+          "location": "same cell",
+          "fact": "Dropped-call ticket from the same cell in the last 30 days."
+        },
+        {
+          "customer_id": "CUST-1001",
+          "record_id": "TKT-5540",
+          "record_type": "ticket",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "network",
+          "period": "last_30_days",
+          "issue_group": "dropped_calls",
+          "location": "same cell",
+          "fact": "Dropped-call ticket from the same cell in the last 30 days."
+        },
+        {
+          "customer_id": "CUST-1001",
+          "record_id": "TKT-5562",
+          "record_type": "ticket",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "network",
+          "period": "last_30_days",
+          "issue_group": "dropped_calls",
+          "location": "same cell",
+          "fact": "Dropped-call ticket from the same cell in the last 30 days."
+        },
+        {
+          "customer_id": "CUST-1001",
+          "record_id": "USG-1001@2026-09",
+          "record_type": "usage",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "usage",
+          "period": "last_30_days",
+          "usage_change_pct": -35,
+          "fact": "Data usage down 35% month on month"
+        },
+        {
+          "customer_id": "CUST-1001",
+          "record_id": "NOTE-77",
+          "record_type": "draft_note",
+          "date": null,
+          "source_system": "case_study",
+          "verified": false,
+          "kind": "draft",
+          "period": "last_30_days",
+          "fact": "Draft agent note; content not supplied in the case study."
+        }
+      ]
+    },
+    "CUST-1002": {
+      "profile": {
+        "plan": "Postpaid Rs 999",
+        "tenure_years": 2
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1002",
+          "record_id": "TKT-6610",
+          "record_type": "ticket",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "billing",
+          "period": "last_30_days",
+          "issue_group": "roaming_double_charge",
+          "sequence": 1,
+          "status": "resolved",
+          "fact": "Roaming double charge of Rs 1240; the ticket was marked resolved."
+        },
+        {
+          "customer_id": "CUST-1002",
+          "record_id": "CALL-8821",
+          "record_type": "call",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "billing",
+          "period": "last_30_days",
+          "issue_group": "roaming_double_charge",
+          "sequence": 2,
+          "status": "disputed",
+          "fact": "The later call says the disputed Rs 1240 roaming charge is still on the bill."
+        }
+      ]
+    },
+    "CUST-1003": {
+      "profile": {
+        "plan": "Prepaid Rs 299",
+        "tenure_years": 1,
+        "usage_trend": "stable"
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1003",
+          "record_id": "CUST-1003@case-study",
+          "record_type": "case_summary",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "network",
+          "period": "last_30_days",
+          "fact": "One slow-data complaint; usage stable."
+        }
+      ]
+    },
+    "CUST-1004": {
+      "profile": {
+        "plan": "Postpaid family Rs 1499",
+        "tenure_years": 6
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1004",
+          "record_id": "CALL-9034",
+          "record_type": "call",
+          "date": null,
+          "source_system": "case_study",
+          "verified": true,
+          "kind": "competitor",
+          "period": "last_30_days",
+          "competitor_mention": true,
+          "port_out": true,
+          "requested_discount_pct": 50,
+          "requested_discount_months": 6,
+          "fact": "Competitor offer mentioned and port-out requested; the customer asks for 50% off for 6 months."
+        }
+      ]
+    },
+    "CUST-1005": {
+      "profile": {
+        "plan": "Postpaid Rs 799",
+        "tenure_years": 3
+      },
+      "history": []
+    },
+    "CUST-1006": {
+      "profile": {
+        "plan": "Postpaid Rs 1299",
+        "tenure_years": 2,
+        "source": "required_extension"
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1006",
+          "record_id": "USG-1006",
+          "record_type": "usage",
+          "date": null,
+          "source_system": "required_extension",
+          "verified": true,
+          "kind": "usage",
+          "period": "last_30_days",
+          "usage_change_pct": -40,
+          "fact": "Data usage down 40% month on month."
+        }
+      ]
+    },
+    "CUST-1007": {
+      "profile": {
+        "plan": "Postpaid Rs 699",
+        "tenure_years": 1,
+        "source": "required_extension"
+      },
+      "history": [
+        {
+          "customer_id": "CUST-1007",
+          "record_id": "TKT-1007",
+          "record_type": "ticket",
+          "date": null,
+          "source_system": "required_extension",
+          "verified": true,
+          "kind": "billing",
+          "period": "last_30_days",
+          "issue_group": "billing_dispute",
+          "status": "disputed",
+          "fact": "Open billing dispute of Rs 350."
+        }
+      ]
+    }
+  },
+  "policies": [
+    {
+      "record_id": "RET-POL",
+      "record_type": "policy",
+      "date": null,
+      "source_system": "case_study",
+      "verified": true,
+      "valid_from": null,
+      "valid_to": null,
+      "max_credit_rs": 500,
+      "max_discount_pct": 20,
+      "max_discount_months": 3,
+      "actions": [
+        "plan_review",
+        "network_escalation",
+        "bill_correction",
+        "callback"
+      ],
+      "fact": "Agents may recommend plan review, network escalation, bill correction, or callback. Credits above Rs 500, discounts above 20%, or discounts longer than three months require a supervisor."
+    },
+    {
+      "record_id": "NET-ESC@v1",
+      "record_type": "policy",
+      "date": null,
+      "source_system": "case_study",
+      "verified": true,
+      "valid_from": null,
+      "valid_to": null,
+      "complaint_threshold": 3,
+      "fact": "Raise a network escalation for at least three coverage complaints at one location in thirty days. No repair date is promised."
+    },
+    {
+      "record_id": "BILL-POL",
+      "record_type": "policy",
+      "date": null,
+      "source_system": "case_study",
+      "verified": true,
+      "valid_from": null,
+      "valid_to": null,
+      "fact": "Verify disputed charges before correction. Confirm a verified correction to the customer within 48 hours. A charge correction is distinct from a discretionary goodwill credit."
+    },
+    {
+      "record_id": "OFFER-FEST",
+      "record_type": "offer",
+      "date": null,
+      "source_system": "case_study",
+      "verified": true,
+      "valid_from": "2026-09-25",
+      "valid_to": "2026-10-08",
+      "fact": "Festive offer: two months at half rental. Available only between September 25 and October 8, 2026."
+    }
+  ]
+}

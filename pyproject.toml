@@ -1,0 +1,13 @@
+[project]
+name = "telecom-insight"
+version = "0.1.0"
+description = "Customer churn insights from approved records and policies"
+requires-python = ">=3.12"
+dependencies = ["streamlit==1.68.0", "langgraph==1.2.25"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]
+pythonpath = ["."]
