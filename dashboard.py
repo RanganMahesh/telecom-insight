@@ -13,8 +13,13 @@ def show_findings(run):
     if assessment is None:
         st.info('Unknown: more information is needed')
     else:
-        paint = {'low': st.success, 'medium': st.warning, 'high': st.error}[assessment['level']]
-        paint(f"**{assessment['level'].title()} | score {assessment['score']}**")
+        label = f"**{assessment['level'].title()} | score {assessment['score']}**"
+        if assessment['level'] == 'high':
+            st.error(label)
+        elif assessment['level'] == 'medium':
+            st.warning(label)
+        else:
+            st.success(label)
     st.caption('Recommended action')
     recommendation = result['recommended_action']
     if recommendation:

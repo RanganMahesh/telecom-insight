@@ -42,7 +42,8 @@ def build_query(number, question='', reason='', channel='Inbound call'):
     if re.fullmatch(r'CUST-[0-9]{4}', number) is None:
         raise ValueError('Enter a customer reference in the form CUST-1001.')
     wording = (question + ' ' + reason).casefold().replace(',', '')
-    for value, word in enumerate(('one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'), 1):
+    number_words = 'one two three four five six seven eight nine ten eleven twelve'.split()
+    for value, word in enumerate(number_words, 1):
         wording = re.sub(r'\b' + word + r'\b', str(value), wording)
     intents = []
     if 'competitor' in wording and re.search(r'price|pricing|cheaper|compare|cost|plan', wording):
@@ -136,11 +137,23 @@ def reconcile_charges(rows):
     return disputed, disagreements, pending
 
 
+def suggested_action(name, reason, signals, sources):
+    return {
+        'action': name,
+        'reasoning': reason,
+        'based_on_signals': signals,
+        'citations': list(dict.fromkeys(sources)),
+        'follow_up': 'callback',
+    }
+
+
 def rate_customer(memory):
     recent = [r for r in memory['approved'] if current_observation(r, memory['as_of'])]
     charges, clashes, pending = reconcile_charges(memory['approved'])
     usage = sorted((r for r in recent if r['kind'] == 'usage'), key=source_rank)
-    falling = usage[-1:] if usage and usage[-1]['usage_change_pct'] < -30 else []
+    falling = []
+    if usage and usage[-1]['usage_change_pct'] < -30:
+        falling.append(usage[-1])
     coverage = [r for r in recent if r['kind'] == 'network']
     moving = [r for r in recent if r.get('port_out') or r.get('competitor_mention')]
     repetitions = Counter(r['issue_group'] for r in recent if r.get('issue_group'))
@@ -155,13 +168,18 @@ def rate_customer(memory):
     total = sum(POINTS[name] for name in used)
     result = memory['outcome']
     if recent or charges:
-        band = next(label for threshold, label in ((6, 'high'), (3, 'medium'), (0, 'low')) if total >= threshold)
+        if total >= 6:
+            band = 'high'
+        elif total >= 3:
+            band = 'medium'
+        else:
+            band = 'low'
         result['risk'] = {'level': band, 'score': total, 'signals_used': used}
         if not used:
             result['missing_information'].append('evidence of a scored churn signal')
     else:
         result['missing_information'] += ['recent interactions', 'usage trend']
-    sets = {
+    driver_records = {
         'network_quality': coverage, 'billing_dispute': charges,
         'plan_fit': [r for r in recent if r['kind'] == 'plan'],
         'service_experience': [r for r in recent if r['kind'] == 'service'],
@@ -169,7 +187,7 @@ def rate_customer(memory):
     }
     evidence = []
     for label in DRIVERS:
-        entries = sets[label]
+        entries = driver_records[label]
         if not entries:
             continue
         sentence = ' '.join(dict.fromkeys(r['fact'] for r in entries))
@@ -184,28 +202,53 @@ def rate_customer(memory):
     if allowance is None:
         pending.append('An active retention policy could not be retrieved.')
     else:
-        demands = [memory['query']['offer']] + [
-            {'percent': r.get('requested_discount_pct', 0), 'months': r.get('requested_discount_months', 0), 'credit': r.get('credit_rs', 0)}
-            for r in recent
-        ]
-        bounds = {'percent': allowance['max_discount_pct'], 'months': allowance['max_discount_months'], 'credit': allowance['max_credit_rs']}
-        if any(demand.get(key, 0) > limit for demand in demands for key, limit in bounds.items()):
-            pending.append('The requested credit or discount is above the agent policy limits.')
+        demands = [memory['query']['offer']]
+        for row in recent:
+            demands.append({
+                'percent': row.get('requested_discount_pct', 0),
+                'months': row.get('requested_discount_months', 0),
+                'credit': row.get('credit_rs', 0),
+            })
+        for demand in demands:
+            if (
+                demand['percent'] > allowance['max_discount_pct']
+                or demand['months'] > allowance['max_discount_months']
+                or demand['credit'] > allowance['max_credit_rs']
+            ):
+                pending.append('The requested credit or discount is above the agent policy limits.')
+                break
     proposed = None
     same_place = Counter(r.get('location') for r in coverage if r.get('location'))
     qualifying = rules.get('NET-ESC')
     if qualifying and same_place and max(same_place.values()) >= qualifying['complaint_threshold']:
         place = same_place.most_common(1)[0][0]
         refs = [r['record_id'] for r in coverage if r.get('location') == place]
-        proposed = ('network_escalation', 'The same-location complaint threshold in NET-ESC is met.', ['network_complaints_3plus'], [refs[-1], qualifying['record_id']])
+        proposed = suggested_action(
+            'network_escalation',
+            'The same-location complaint threshold in NET-ESC is met.',
+            ['network_complaints_3plus'],
+            [refs[-1], qualifying['record_id']],
+        )
         result['unsupported'].append('Network repair dates are not available in approved records.')
     elif charges and 'BILL-POL' in rules:
-        proposed = ('bill_correction', 'Verify the disputed charge before correction; confirm the correction within 48 hours.', ['billing_dispute_open'], [r['record_id'] for r in charges] + [rules['BILL-POL']['record_id']])
+        proposed = suggested_action(
+            'bill_correction',
+            'Verify the disputed charge before correction; confirm the correction within 48 hours.',
+            ['billing_dispute_open'],
+            [r['record_id'] for r in charges] + [rules['BILL-POL']['record_id']],
+        )
     elif used:
-        proposed = ('plan_review' if falling or moving else 'callback', 'Review the cited customer needs. No discount or credit is authorized.', used, [r['id'] for r in evidence] + ([allowance['record_id']] if allowance else []))
-    if proposed and allowance and proposed[0] in allowance['actions']:
-        task, explanation, signals, refs = proposed
-        result['recommended_action'] = {'action': task, 'reasoning': explanation, 'based_on_signals': signals, 'citations': list(dict.fromkeys(refs)), 'follow_up': 'callback'}
+        sources = [r['id'] for r in evidence]
+        if allowance:
+            sources.append(allowance['record_id'])
+        proposed = suggested_action(
+            'plan_review' if falling or moving else 'callback',
+            'Review the cited customer needs. No discount or credit is authorized.',
+            used,
+            sources,
+        )
+    if proposed and allowance and proposed['action'] in allowance['actions']:
+        result['recommended_action'] = proposed
         result['missing_information'].append('preferred callback time')
     topics = memory['query']['intents']
     if 'prices' in topics:
